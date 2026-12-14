@@ -1,0 +1,16 @@
+#mmc-builder,#mmc-object{margin-top:10px}
+.mmc-sec{border:1px solid #dcdcde;border-radius:8px;margin-bottom:8px;background:#fff}
+.mmc-sec.open{border-color:#00abef;box-shadow:0 0 0 1px #00abef}
+.mmc-sec-head{display:flex;gap:4px;align-items:center;padding:6px 8px;background:#f6f7f7;border-radius:8px}
+.mmc-sec-name{flex:1;text-align:left;background:none;border:0;font-weight:600;cursor:pointer;padding:6px}
+.mmc-sec-body{padding:0 14px}.mmc-sec.open .mmc-sec-body{padding:10px 14px 14px}
+.mmc-field{margin:12px 0}.mmc-field>label{display:block;font-weight:600;margin-bottom:4px}
+.mmc-field small{color:#646970}
+.mmc-items{display:grid;gap:8px}
+.mmc-item{border:1px dashed #c3c4c7;border-radius:6px;padding:4px 12px 8px;background:#fcfcfc}
+.mmc-bar{display:flex;gap:4px;align-items:center;margin-top:6px}.mmc-bar strong{flex:1}
+.mmc-prev{width:120px;height:80px;border-radius:6px;background:#f0f0f1;display:grid;place-items:center;overflow:hidden;margin-bottom:6px;color:#8c8f94;font-size:12px}
+.mmc-prev img,.mmc-prev video{width:100%;height:100%;object-fit:cover}
+.mmc-media .button{margin-right:4px}
+.mmc-add select{min-width:280px}
+.mmc-h{margin:26px 0 4px;padding-top:14px;border-top:1px solid #dcdcde;font-size:15px}
