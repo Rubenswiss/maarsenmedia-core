@@ -130,15 +130,29 @@ add_filter( 'query_vars', function ( $v ) { return array_merge( $v, array( 'mm_c
 add_action( 'init', function () {
 	add_rewrite_rule( '^webdesign-([^/]+)/?$', 'index.php?mm_city_slug=$matches[1]&mm_ctype=web', 'top' );
 	add_rewrite_rule( '^social-media-agentur-([^/]+)/?$', 'index.php?mm_city_slug=$matches[1]&mm_ctype=social', 'top' );
-	foreach ( mm_cities() as $c ) {
-		add_rewrite_rule( '^en/' . preg_quote( $c['en_web'], '#' ) . '/?$', 'index.php?mm_city_id=' . $c['id'] . '&mm_ctype=web&mm_clang=en', 'top' );
-		add_rewrite_rule( '^en/' . preg_quote( $c['en_social'], '#' ) . '/?$', 'index.php?mm_city_id=' . $c['id'] . '&mm_ctype=social&mm_clang=en', 'top' );
+	foreach ( mmc_city_en_rules() as $re => $q ) {
+		add_rewrite_rule( $re, $q, 'top' );
 	}
 	if ( get_option( 'mmc_flush' ) ) {
 		delete_option( 'mmc_flush' );
 		flush_rewrite_rules( false );
 	}
 }, 20 );
+
+/** Regeln für die englischen Stadtseiten */
+function mmc_city_en_rules() {
+	$out = array();
+	foreach ( mm_cities() as $c ) {
+		$out[ '^en/' . preg_quote( $c['en_web'], '#' ) . '/?$' ]    = 'index.php?mm_city_id=' . $c['id'] . '&mm_ctype=web&mm_clang=en';
+		$out[ '^en/' . preg_quote( $c['en_social'], '#' ) . '/?$' ] = 'index.php?mm_city_id=' . $c['id'] . '&mm_ctype=social&mm_clang=en';
+	}
+	return $out;
+}
+
+/* MM Mehrsprachigkeit setzt eigene /en/-Regeln ganz nach vorne. Die englischen Stadtseiten müssen davor stehen. */
+add_filter( 'rewrite_rules_array', function ( $rules ) {
+	return mmc_city_en_rules() + array( '^webdesign-([^/]+)/?$' => 'index.php?mm_city_slug=$matches[1]&mm_ctype=web', '^social-media-agentur-([^/]+)/?$' => 'index.php?mm_city_slug=$matches[1]&mm_ctype=social' ) + (array) $rules;
+}, 99 );
 
 /** Stadt für die aktuelle Anfrage bestimmen und Kontext setzen */
 add_action( 'parse_request', function ( $wp ) {

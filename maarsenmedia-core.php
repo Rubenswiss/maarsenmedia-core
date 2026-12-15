@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Maarsen Media Core
  * Description: Bausteine (Snippets), Städte-Seiten, SEO & Schema, Blog-Extras, Englisch, Weiterleitungen und Formulare für maarsenmedia.ch.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Maarsen Media
  * Requires at least: 6.4
  * Requires PHP: 8.0
@@ -10,7 +10,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'MMC_VER', '1.0.0' );
+define( 'MMC_VER', '1.0.1' );
 define( 'MMC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MMC_URL', plugin_dir_url( __FILE__ ) );
 

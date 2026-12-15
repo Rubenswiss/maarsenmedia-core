@@ -17,6 +17,20 @@ function mmc_ext_i18n() {
 add_filter( 'tf_i18n_private_meta_translatable', function ( $keys ) {
 	return array_merge( (array) $keys, array( '_mm_sections', '_mm_title', '_mm_desc' ) );
 } );
+/* Namen, die nie übersetzt werden: Firma, Inhaber, Ort, Städte (mit englischem Namen) */
+add_filter( 'tf_i18n_extra_protected_terms', function ( $terms ) {
+	foreach ( array( mm_opt( 'company', 'Maarsen Media' ), mm_opt( 'owner', 'Ruben Maarsen' ), mm_opt( 'city', 'Gerlafingen' ), mm_opt( 'street' ) ) as $t ) {
+		if ( $t ) $terms[ $t ] = array();
+	}
+	foreach ( mm_cities() as $c ) {
+		$terms[ $c['name'] ] = $c['name_en'] && $c['name_en'] !== $c['name'] ? array( 'en' => $c['name_en'] ) : array();
+	}
+	return $terms;
+} );
+
+/* Auf Stadtseiten gibt Maarsen Media Core die hreflang-Angaben selbst aus */
+add_filter( 'tf_i18n_skip_hreflang', function ( $skip ) { return mm_is_city() ? true : $skip; } );
+
 add_filter( 'tf_i18n_copy_skip_meta_keys', function ( $keys ) {
 	return array_merge( (array) $keys, array( '_mm_tr' ) );
 } );
