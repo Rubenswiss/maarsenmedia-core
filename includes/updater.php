@@ -15,35 +15,43 @@ function mmc_gh_sources() {
 	);
 }
 
-/** Neuestes Release (6 Stunden zwischengespeichert) */
+/** Höchste Version aus Releases und Tags (1 Stunde zwischengespeichert) */
 function mmc_gh_latest( $src, $force = false ) {
 	if ( ! $src['owner'] || ! $src['repo'] ) return null;
 	$key = 'mmc_gh_' . md5( $src['owner'] . '/' . $src['repo'] );
 	$c = $force ? false : get_transient( $key );
 	if ( false !== $c ) return $c ?: null;
-	$res = wp_remote_get( 'https://api.github.com/repos/' . rawurlencode( $src['owner'] ) . '/' . rawurlencode( $src['repo'] ) . '/releases/latest', array( 'timeout' => 10, 'headers' => array( 'Accept' => 'application/vnd.github+json' ) ) );
+	$base = 'https://api.github.com/repos/' . rawurlencode( $src['owner'] ) . '/' . rawurlencode( $src['repo'] );
+	$args = array( 'timeout' => 10, 'headers' => array( 'Accept' => 'application/vnd.github+json' ) );
 	$out = '';
+	$take = function ( $cand ) use ( &$out ) {
+		if ( preg_match( '/^\d+(\.\d+)*$/', $cand['version'] ) && ( ! $out || version_compare( $cand['version'], $out['version'], '>' ) ) ) $out = $cand;
+	};
+	$res = wp_remote_get( $base . '/releases?per_page=30', $args );
 	if ( ! is_wp_error( $res ) && 200 === wp_remote_retrieve_response_code( $res ) ) {
-		$j = json_decode( wp_remote_retrieve_body( $res ), true );
-		if ( ! empty( $j['tag_name'] ) ) {
-			$out = array( 'version' => ltrim( $j['tag_name'], 'vV' ), 'package' => $j['zipball_url'], 'url' => $j['html_url'], 'notes' => (string) ( $j['body'] ?? '' ) );
+		foreach ( (array) json_decode( wp_remote_retrieve_body( $res ), true ) as $j ) {
+			if ( ! empty( $j['draft'] ) || ! empty( $j['prerelease'] ) || empty( $j['tag_name'] ) ) continue;
+			$take( array( 'version' => ltrim( $j['tag_name'], 'vV' ), 'package' => $j['zipball_url'], 'url' => $j['html_url'], 'notes' => (string) ( $j['body'] ?? '' ) ) );
 		}
 	}
-	// Ohne Release reicht auch ein Tag (z. B. v1.0.1)
-	if ( ! $out ) {
-		$res = wp_remote_get( 'https://api.github.com/repos/' . rawurlencode( $src['owner'] ) . '/' . rawurlencode( $src['repo'] ) . '/tags?per_page=100', array( 'timeout' => 10, 'headers' => array( 'Accept' => 'application/vnd.github+json' ) ) );
-		if ( ! is_wp_error( $res ) && 200 === wp_remote_retrieve_response_code( $res ) ) {
-			foreach ( (array) json_decode( wp_remote_retrieve_body( $res ), true ) as $tag ) {
-				$v = ltrim( (string) ( $tag['name'] ?? '' ), 'vV' );
-				if ( preg_match( '/^\d+(\.\d+)*$/', $v ) && ( ! $out || version_compare( $v, $out['version'], '>' ) ) ) {
-					$out = array( 'version' => $v, 'package' => $tag['zipball_url'], 'url' => 'https://github.com/' . $src['owner'] . '/' . $src['repo'], 'notes' => '' );
-				}
-			}
+	$res = wp_remote_get( $base . '/tags?per_page=100', $args );
+	if ( ! is_wp_error( $res ) && 200 === wp_remote_retrieve_response_code( $res ) ) {
+		foreach ( (array) json_decode( wp_remote_retrieve_body( $res ), true ) as $tag ) {
+			$take( array( 'version' => ltrim( (string) ( $tag['name'] ?? '' ), 'vV' ), 'package' => $tag['zipball_url'] ?? '', 'url' => 'https://github.com/' . $src['owner'] . '/' . $src['repo'], 'notes' => '' ) );
 		}
 	}
-	set_transient( $key, $out, 6 * HOUR_IN_SECONDS );
+	set_transient( $key, $out, HOUR_IN_SECONDS );
 	return $out ?: null;
 }
+
+function mmc_gh_clear() {
+	foreach ( mmc_gh_sources() as $s ) delete_transient( 'mmc_gh_' . md5( $s['owner'] . '/' . $s['repo'] ) );
+}
+
+/** «Erneut prüfen» unter Dashboard → Aktualisierungen fragt GitHub sofort neu */
+add_action( 'load-update-core.php', function () {
+	if ( isset( $_GET['force-check'] ) && current_user_can( 'update_plugins' ) ) mmc_gh_clear();
+} );
 
 add_filter( 'pre_set_site_transient_update_plugins', function ( $t ) {
 	if ( ! is_object( $t ) ) return $t;
@@ -101,7 +109,7 @@ add_filter( 'upgrader_source_selection', function ( $source, $remote_source, $up
 
 /** Nach dem Speichern der Einstellungen sofort neu prüfen */
 add_action( 'update_option_mmc_settings', function () {
-	foreach ( mmc_gh_sources() as $s ) delete_transient( 'mmc_gh_' . md5( $s['owner'] . '/' . $s['repo'] ) );
+	mmc_gh_clear();
 	delete_site_transient( 'update_plugins' );
 	delete_site_transient( 'update_themes' );
 } );
