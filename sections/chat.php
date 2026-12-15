@@ -1,5 +1,5 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
-<section class="sec" style="background:var(--surface)" id="<?php echo esc_attr( $sid ); ?>"><div class="wrap">
+<section class="sec tint" id="<?php echo esc_attr( $sid ); ?>"><div class="wrap">
 	<div data-reveal><?php echo mm_head( $d ); ?></div>
 	<div class="chat" style="margin-top:30px" data-reveal>
 		<div class="u"><?php echo esc_html( mm_fill( $d['question'] ?? '' ) ); ?></div>

@@ -104,10 +104,12 @@ function mmc_sections() {
 			'lead'   => array( 'textarea', 'Lead text' ),
 			'type'   => array( 'select', 'Link to', array( 'web' => 'Webdesign pages', 'social' => 'Social media pages' ) ),
 		) ) ),
-		'check' => array( 'Visibility check (gauge)', array_merge( $head, array(
+		'check' => array( 'Visibility check (real website check)', array_merge( $head, array(
 			'text'      => array( 'textarea', 'Text' ),
 			'btn_label' => array( 'text', 'Button text' ),
-			'value'     => array( 'number', 'Example value (0–100)' ),
+			'note'      => array( 'textarea', 'Text under the result' ),
+			'cta_label' => array( 'text', 'Button under the result' ),
+			'cta_url'   => array( 'url', 'Link of that button' ),
 		) ) ),
 		'chat' => array( 'ChatGPT demo', array_merge( $head, array(
 			'question' => array( 'text', 'Question' ),
